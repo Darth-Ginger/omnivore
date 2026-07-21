@@ -4,5 +4,6 @@ services:
       context: ../../../../
       dockerfile: ./packages/imap-mail-watcher/Dockerfile
     container_name: "omnivore-imap-watch"
+    restart: unless-stopped
     env_file:
       - .env.imap

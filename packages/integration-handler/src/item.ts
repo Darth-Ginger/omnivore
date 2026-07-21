@@ -113,4 +113,4 @@ export const search = async (
 }
 
 export const highlightUrl = (slug: string, highlightId: string): string =>
-  `https://omnivore.work/me/${slug}#${highlightId}`
+  `${process.env.CLIENT_URL || 'https://omnivore.work'}/me/${slug}#${highlightId}`

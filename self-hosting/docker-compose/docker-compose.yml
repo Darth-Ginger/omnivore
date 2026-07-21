@@ -29,7 +29,10 @@ services:
         condition: service_healthy
 
   api:
-    image: "ghcr.io/omnivore-app/sh-backend:latest"
+    build:
+      context: ../..
+      dockerfile: packages/api/Dockerfile
+    image: "omnivore-fork/sh-backend:fix-s3-isfileexists"
     container_name: "omnivore-api"
     ports:
       - "4000:8080"
@@ -45,7 +48,10 @@ services:
         condition: service_completed_successfully
 
   queue-processor:
-    image: "ghcr.io/omnivore-app/sh-queue-processor:latest"
+    build:
+      context: ../..
+      dockerfile: packages/api/queue-processor/Dockerfile
+    image: "omnivore-fork/sh-queue-processor:fix-s3-isfileexists"
     container_name: "omnivore-queue-processor"
     env_file:
       - .env
@@ -57,7 +63,7 @@ services:
     image: "ghcr.io/omnivore-app/sh-web:latest"
     container_name: "omnivore-web"
     ports:
-      - "3000:8080"
+      - "3030:8080"
     env_file:
       .env
     depends_on:
@@ -108,8 +114,8 @@ services:
       interval: 5s
       timeout: 1s
     environment:
-      - "MINIO_ACCESS_KEY=minio"
-      - "MINIO_SECRET_KEY=miniominio"
+      - "MINIO_ACCESS_KEY=e32ba82c5762ca6f5adbf46c"
+      - "MINIO_SECRET_KEY=6a4e5143aaf2301bd7b438346e8c8bcf6ddbb941a26bb58f"
       - "AWS_S3_ENDPOINT_URL=http://minio:1010"
     command: server /data
     volumes:
@@ -118,8 +124,8 @@ services:
   createbuckets:
     image: minio/mc
     environment:
-      - MINIO_ACCESS_KEY=minio
-      - MINIO_SECRET_KEY=miniominio
+      - MINIO_ACCESS_KEY=e32ba82c5762ca6f5adbf46c
+      - MINIO_SECRET_KEY=6a4e5143aaf2301bd7b438346e8c8bcf6ddbb941a26bb58f
       - BUCKET_NAME=omnivore
       - ENDPOINT=http://minio:9000
       - AWS_S3_ENDPOINT_URL=http://minio:9000
@@ -128,7 +134,7 @@ services:
     entrypoint: >
       /bin/bash -c "
       sleep 5;
-      until (/usr/bin/mc alias set myminio http://minio:9000 minio miniominio) do echo '...waiting...' && sleep 1; done;
+      until (/usr/bin/mc alias set myminio http://minio:9000 e32ba82c5762ca6f5adbf46c 6a4e5143aaf2301bd7b438346e8c8bcf6ddbb941a26bb58f) do echo '...waiting...' && sleep 1; done;
       /usr/bin/mc mb myminio/omnivore;
       /usr/bin/mc anonymous set public myminio/omnivore;
       exit 0;
@@ -143,6 +149,21 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+
+  nginx:
+    image: "nginx:stable"
+    container_name: "omnivore-nginx"
+    ports:
+      - "8181:80"
+    volumes:
+      - ../nginx/nginx-tunnel.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - api
+      - image-proxy
+      - minio
+      - mail-watch-server
+
 volumes:
   pgdata:
   redis_data:

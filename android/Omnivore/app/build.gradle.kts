@@ -57,8 +57,8 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "OMNIVORE_API_URL", "\"https://api-demo.omnivore.work\"")
-            buildConfigField("String", "OMNIVORE_WEB_URL", "\"https://demo.omnivore.work\"")
+            buildConfigField("String", "OMNIVORE_API_URL", "\"https://omnivore.theschwarzy.club\"")
+            buildConfigField("String", "OMNIVORE_WEB_URL", "\"https://omnivore.theschwarzy.club\"")
             buildConfigField(
                 "String",
                 "OMNIVORE_GAUTH_SERVER_CLIENT_ID",
